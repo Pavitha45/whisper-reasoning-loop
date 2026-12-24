@@ -1,5 +1,5 @@
 from shared.schema import VitalSignsReading
-from reason import analyze_vitals
+from layer3_reasoning.reason import analyze_vitals
 
 
 def interpret_vitals(vitals: VitalSignsReading) -> str:
