@@ -4,37 +4,21 @@ from layer3_reasoning.reason import analyze_vitals
 
 def interpret_vitals(vitals: VitalSignsReading) -> str:
     result = analyze_vitals(vitals)
+
     findings = result["findings"]
+    missing = result["missing_readings"]
 
-    abnormal_findings = [
-        finding
-        for finding in findings
-        if finding != "No abnormal vital sign detected."
-    ]
+    messages = []
 
-    if len(abnormal_findings) >= 2:
-        return "Multiple abnormal vital signs detected."
+    if findings:
+        messages.append(" ".join(findings))
 
-    if len(abnormal_findings) == 1:
-        return abnormal_findings[0]
+    if missing:
+        messages.append(
+            "Missing readings: " + ", ".join(missing) + "."
+        )
 
-    return "Vital signs are within the configured normal ranges."
+    if not messages:
+        return "Unable to interpret the available readings."
 
-
-if __name__ == "__main__":
-    from datetime import datetime
-
-    test_vitals = VitalSignsReading(
-        heart_rate=112.0,
-        spo2=91.0,
-        blood_pressure_sys=120.0,
-        blood_pressure_dia=80.0,
-        resp_rate=22.0,
-        timestamp=datetime.now(),
-        source_confidence=0.0,
-    )
-
-    interpretation = interpret_vitals(test_vitals)
-
-    print("[Layer 3.2] Overall interpretation")
-    print("Interpretation:", interpretation)
+    return " ".join(messages)

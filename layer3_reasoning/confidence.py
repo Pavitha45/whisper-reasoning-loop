@@ -1,10 +1,17 @@
 from shared.schema import VitalSignsReading
+from layer3_reasoning.reason import analyze_vitals
 
 
 def assess_confidence(vitals: VitalSignsReading) -> dict:
     confidence = vitals.source_confidence
 
-    if confidence >= 0.85:
+    reasoning = analyze_vitals(vitals)
+    missing = reasoning["missing_readings"]
+
+    if missing:
+        level = "LOW"
+        uncertain = True
+    elif confidence >= 0.85:
         level = "HIGH"
         uncertain = False
     elif confidence >= 0.60:
@@ -18,6 +25,7 @@ def assess_confidence(vitals: VitalSignsReading) -> dict:
         "confidence": confidence,
         "level": level,
         "is_uncertain": uncertain,
+        "missing_readings": missing,
     }
 
 
@@ -40,3 +48,4 @@ if __name__ == "__main__":
     print("Confidence:", result["confidence"])
     print("Level:", result["level"])
     print("Uncertain:", result["is_uncertain"])
+    print("Missing readings:", result["missing_readings"])

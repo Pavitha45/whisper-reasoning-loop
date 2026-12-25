@@ -1,4 +1,3 @@
-
 from datetime import datetime
 
 from shared.schema import VitalSignsReading, ReasoningAnswer
@@ -11,24 +10,14 @@ def build_reasoning_answer(vitals: VitalSignsReading) -> ReasoningAnswer:
     confidence = assess_confidence(vitals)
 
     findings = analysis["findings"]
+    missing = analysis["missing_readings"]
 
-    normal_messages = [
-        "No abnormal vital sign detected.",
-        "No abnormal vital sign detected by configured rules.",
+    abnormal_findings = [
+        finding for finding in findings
+        if finding != "No abnormal vital sign detected."
     ]
 
-    if not findings:
-        answer_text = "Insufficient information to assess vital signs."
-
-    elif all(finding in normal_messages for finding in findings):
-        answer_text = "No abnormal vital sign detected."
-
-    else:
-        abnormal_findings = [
-            finding for finding in findings
-            if finding not in normal_messages
-        ]
-
+    if abnormal_findings:
         if len(abnormal_findings) >= 2:
             answer_text = (
                 "Multiple abnormal vital signs detected: "
@@ -36,6 +25,18 @@ def build_reasoning_answer(vitals: VitalSignsReading) -> ReasoningAnswer:
             )
         else:
             answer_text = abnormal_findings[0]
+    else:
+        answer_text = "No abnormal vital sign detected by configured rules."
+
+    if missing:
+        answer_text += (
+            " Missing readings: " + ", ".join(missing) + "."
+        )
+
+    if confidence["is_uncertain"]:
+        answer_text += (
+            " Please verify the readings because the result is uncertain."
+        )
 
     return ReasoningAnswer(
         answer_text=answer_text,

@@ -1,7 +1,7 @@
 from shared.schema import VitalSignsReading
 
-from parse_query import parse_query
-from answer_query import answer_query
+from layer2_ear.parse_query import parse_query
+from layer2_ear.answer_query import answer_query
 
 import sys
 import os
